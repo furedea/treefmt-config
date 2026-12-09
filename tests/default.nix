@@ -6,6 +6,9 @@
 #   When `fixtures/<module>/fixed/<formatter>` exists, the files the formatter rewrote must equal it,
 #   which shows that automatic fixes are applied.
 # - `base-excludes-release-please`: base with docs leaves `fixtures/base/release-please` unchanged.
+# - `base-ls-lint-skips-ignored-trees`: ls-lint reads no tree that `.ls-lint.yml` ignores.
+# - `base-ls-lint-reports-ancestor-directory`: ls-lint still reports a bad directory name above the
+#   parent of a file.
 #
 # Each formatter must have exactly one bad fixture, so a new formatter cannot ship without
 # evidence that it rejects bad input.
@@ -108,6 +111,45 @@ let
     script = "treefmt --ci";
   };
 
+  # Two symlinks to `..` in every tree that `.ls-lint.yml` ignores make a walk into any of them
+  # exponential, so ls-lint finishes within the timeout only if it reads none of them.
+  lsLintInTrapped =
+    { name, fixture }:
+    script:
+    runInFixture {
+      inherit name;
+      module = modules.base;
+      fixture = fixtures + "/base/${fixture}";
+      script = ''
+        for tree in .git node_modules target .direnv result; do
+          mkdir -p "$tree"
+          ln -s .. "$tree/loop-a"
+          ln -s .. "$tree/loop-b"
+        done
+        ${script}
+      '';
+    };
+
+  lsLintSkipsIgnoredTrees = lsLintInTrapped {
+    name = "base-ls-lint-skips-ignored-trees";
+    fixture = "good";
+  } "timeout 60 treefmt --ci --formatters ls-lint";
+
+  # The bad name is on a grandparent of the only file, which ls-lint checks only when given it.
+  lsLintReportsAncestorDirectory =
+    lsLintInTrapped
+      {
+        name = "base-ls-lint-reports-ancestor-directory";
+        fixture = "bad/ls-lint";
+      }
+      ''
+        if timeout 60 treefmt --ci --formatters ls-lint 2>&1 | tee ../log; then
+          echo "ls-lint accepted src/Bad_Dir" >&2
+          exit 1
+        fi
+        grep -F 'src/Bad_Dir failed' ../log
+      '';
+
   checksFor =
     name: module:
     let
@@ -129,4 +171,6 @@ in
 lib.concatMapAttrs checksFor modules
 // {
   base-excludes-release-please = baseExcludesReleasePlease;
+  base-ls-lint-skips-ignored-trees = lsLintSkipsIgnoredTrees;
+  base-ls-lint-reports-ancestor-directory = lsLintReportsAncestorDirectory;
 }

@@ -17,23 +17,47 @@ let
     '';
   };
 
-  # ls-lint checks only the paths it is given, so add every ancestor directory of each file.
+  # ls-lint checks a directory name only when given its path, so add every ancestor directory of
+  # each file. Whatever paths it gets, ls-lint walks the whole tree and expands each ignore glob such
+  # as `**/node_modules` over all of it, ignored trees included. So it runs on a stand-in tree of
+  # empty entries: the entries of the ancestor directories, which keeps `exists` counts intact.
   lsLint = pkgs.writeShellApplication {
     name = "ls-lint-paths";
     runtimeInputs = [ pkgs.ls-lint ];
     text = ''
-      declare -A seen=()
+      declare -A ancestors=()
       paths=()
       for file in "$@"; do
         paths+=("$file")
         directory=$(dirname "$file")
-        while [[ $directory != . && -z ''${seen[$directory]:-} ]]; do
-          seen[$directory]=1
-          paths+=("$directory")
+        while [[ -z ''${ancestors[$directory]:-} ]]; do
+          ancestors[$directory]=1
+          [[ $directory == . ]] || paths+=("$directory")
           directory=$(dirname "$directory")
         done
       done
-      ls_lint "''${paths[@]}"
+
+      # macOS mktemp ignores TMPDIR without a template.
+      stand_in=$(mktemp -d "''${TMPDIR:-/tmp}/ls-lint.XXXXXX")
+      trap 'rm -rf "$stand_in"' EXIT
+      shopt -s dotglob nullglob
+      directories=("$stand_in")
+      files=()
+      for directory in "''${!ancestors[@]}"; do
+        for entry in "$directory"/*; do
+          if [[ -d $entry && ! -L $entry ]]; then
+            directories+=("$stand_in/$entry")
+          else
+            files+=("$stand_in/$entry")
+          fi
+        done
+      done
+      printf '%s\0' "''${directories[@]}" | xargs -0 mkdir -p
+      if ((''${#files[@]} > 0)); then
+        printf '%s\0' "''${files[@]}" | xargs -0 touch
+      fi
+
+      ls_lint --workdir "$stand_in" "''${paths[@]}"
     '';
   };
 
