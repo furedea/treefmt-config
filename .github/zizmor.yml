@@ -1,0 +1,5 @@
+rules:
+  unpinned-uses:
+    ignore:
+      # The bad fixture of the zizmor formatter in tests/fixtures, which must keep failing there.
+      - unpinned.yml
