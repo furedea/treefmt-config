@@ -43,7 +43,8 @@ let
   ];
 in
 {
-  # The same defaults as treefmt-nix: generated or VCS files that no formatter should touch.
+  # The same defaults as treefmt-nix, plus release-please's output: generated or VCS files that no
+  # formatter should touch.
   settings.excludes = [
     "*.lock"
     "*.diff"
@@ -57,6 +58,11 @@ in
     ".hgignore"
     ".svnignore"
     "LICENSE"
+    # release-please regenerates these on every release PR, in the root and in each package path.
+    # treefmt's `*` also matches `/`.
+    "CHANGELOG.md"
+    "*/CHANGELOG.md"
+    ".release-please-manifest.json"
   ];
 
   settings.formatter = {

@@ -52,7 +52,8 @@ Formatters run per file in this order: automatic fixes, then formatting, then ch
 | `lua`        | `*.lua`                               | stylua, selene, file length                                                    |
 
 - `base` also excludes the files that treefmt-nix excludes by default (lock files, patches, `go.mod`, `go.sum`, VCS
-    files, `LICENSE`). ls-lint reads `.ls-lint.yml` from the tree root.
+    files, `LICENSE`) and the files release-please regenerates on every release PR (`CHANGELOG.md` at any depth,
+    `.release-please-manifest.json`). ls-lint reads `.ls-lint.yml` from the tree root.
 - "file length" fails for a file longer than 500 lines.
 - Checks that need the project's dependencies (ty, deptry, pytest, golangci-lint, clippy, tsc, type-aware oxlint)
     are not in treefmt; run them from prek and CI.
