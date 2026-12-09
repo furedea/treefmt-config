@@ -1,0 +1,4 @@
+# Each passed Markdown file counts its siblings, a symlink among them.
+ls:
+  docs:
+    .md: exists:3

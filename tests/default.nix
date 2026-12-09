@@ -9,6 +9,7 @@
 # - `base-ls-lint-skips-ignored-trees`: ls-lint reads no tree that `.ls-lint.yml` ignores.
 # - `base-ls-lint-reports-ancestor-directory`: ls-lint still reports a bad directory name above the
 #   parent of a file.
+# - `base-ls-lint-counts-ungiven-siblings`: an `exists` rule counts the files ls-lint was not given.
 #
 # Each formatter must have exactly one bad fixture, so a new formatter cannot ship without
 # evidence that it rejects bad input.
@@ -150,6 +151,22 @@ let
         grep -F 'src/Bad_Dir failed' ../log
       '';
 
+  # Given one file, ls-lint still counts the siblings it was not given for an `exists` rule.
+  lsLintCountsUngivenSiblings = runInFixture {
+    name = "base-ls-lint-counts-ungiven-siblings";
+    module = modules.base;
+    fixture = fixtures + "/base/ls-lint-exists";
+    script = ''
+      treefmt --ci --formatters ls-lint docs/a.md
+      rm docs/b.md
+      if treefmt --ci --formatters ls-lint docs/a.md 2>&1 | tee ../log; then
+        echo "ls-lint did not count the siblings of docs/a.md" >&2
+        exit 1
+      fi
+      grep -F 'exists:3 (found 2)' ../log
+    '';
+  };
+
   checksFor =
     name: module:
     let
@@ -173,4 +190,5 @@ lib.concatMapAttrs checksFor modules
   base-excludes-release-please = baseExcludesReleasePlease;
   base-ls-lint-skips-ignored-trees = lsLintSkipsIgnoredTrees;
   base-ls-lint-reports-ancestor-directory = lsLintReportsAncestorDirectory;
+  base-ls-lint-counts-ungiven-siblings = lsLintCountsUngivenSiblings;
 }
