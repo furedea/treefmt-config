@@ -5,6 +5,7 @@
 # - `<module>-<formatter>-rejects-bad`: the formatter alone fails on `fixtures/<module>/bad/<formatter>`.
 #   When `fixtures/<module>/fixed/<formatter>` exists, the files the formatter rewrote must equal it,
 #   which shows that automatic fixes are applied.
+# - `base-excludes-release-please`: base with docs leaves `fixtures/base/release-please` unchanged.
 #
 # Each formatter must have exactly one bad fixture, so a new formatter cannot ship without
 # evidence that it rejects bad input.
@@ -95,6 +96,18 @@ let
       '';
     };
 
+  # release-please rewrites its changelogs and manifest on every release PR, so base must keep them
+  # unchanged even next to docs, whose dprint would reformat Markdown and JSON.
+  baseExcludesReleasePlease = runInFixture {
+    name = "base-excludes-release-please";
+    module = [
+      modules.base
+      modules.docs
+    ];
+    fixture = fixtures + "/base/release-please";
+    script = "treefmt --ci";
+  };
+
   checksFor =
     name: module:
     let
@@ -114,3 +127,6 @@ let
     );
 in
 lib.concatMapAttrs checksFor modules
+// {
+  base-excludes-release-please = baseExcludesReleasePlease;
+}
