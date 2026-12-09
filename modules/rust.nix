@@ -5,7 +5,8 @@ let
 
   # rustfmt also rewrites the out-of-line modules of a file it is given, even ones treefmt did
   # not select, so format each file through stdin with the rustfmt.toml nearest to it.
-  # rustfmt does not read the edition from Cargo.toml either way.
+  # rustfmt does not read the edition from Cargo.toml either way, so the edition comes from
+  # rustfmt.toml or defaults to 2024.
   rustfmt = pkgs.writeShellApplication {
     name = "rustfmt-each";
     runtimeInputs = [ pkgs.rustfmt ];
@@ -29,7 +30,15 @@ let
       formatted=$(mktemp)
       for file in "$@"; do
         config=$(nearest_config "$file")
-        if rustfmt --edition 2024 ''${config:+--config-path "$config"} <"$file" >"$formatted"; then
+        arguments=()
+        if [[ -n $config ]]; then
+          arguments+=(--config-path "$config")
+        fi
+        # --edition overrides rustfmt.toml, so pass the default only when the config sets none.
+        if [[ -z $config ]] || ! grep --quiet --extended-regexp '^[[:space:]]*edition[[:space:]]*=' "$config"; then
+          arguments+=(--edition 2024)
+        fi
+        if rustfmt "''${arguments[@]}" <"$file" >"$formatted"; then
           cmp --quiet "$formatted" "$file" || cat "$formatted" >"$file"
         else
           echo "rustfmt failed on $file" >&2

@@ -46,7 +46,7 @@ Formatters run per file in this order: automatic fixes, then formatting, then ch
 | `shell`      | `*.sh`, `*.bash` (`*.bats`, `*.zsh`)  | shfmt, shellcheck, file length                                                 |
 | `python`     | `*.py`, `*.pyi`                       | ruff (fix, format, check), vulture at 100% confidence, file length             |
 | `go`         | `*.go`                                | gofumpt                                                                        |
-| `rust`       | `*.rs`                                | rustfmt (edition 2024), file length                                            |
+| `rust`       | `*.rs`                                | rustfmt (edition from `rustfmt.toml`, else 2024), file length                  |
 | `typescript` | `*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}`   | oxlint (fix and check), oxfmt                                                  |
 | `tex`        | `*.tex`, `*.bib`, `*.cls`, `*.sty`    | tex-fmt, chktex                                                                |
 | `lua`        | `*.lua`                               | stylua, selene, file length                                                    |
