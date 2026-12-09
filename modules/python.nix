@@ -51,7 +51,8 @@ in
       priority = priority.lint;
     };
 
-    # At 100% confidence vulture reports only what one file decides, such as unreachable code.
+    # At 100% confidence vulture reports only what one file decides: unreachable code and unused
+    # function arguments, which callbacks and overrides may need to name with a leading underscore.
     vulture = {
       command = lib.getExe pkgs.python3Packages.vulture;
       options = [ "--min-confidence=100" ];

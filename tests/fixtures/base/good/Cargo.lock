@@ -1,0 +1,2 @@
+# A lock file that ls-lint would reject by name, unless the default excludes skip it.
+version = 4
