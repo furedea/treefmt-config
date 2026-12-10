@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/furedea/treefmt-config/compare/v0.1.0...v0.1.1) (2026-12-09)
+
+
+### Performance Improvements
+
+* **base:** lint only the given paths with ls-lint ([#6](https://github.com/furedea/treefmt-config/issues/6)) ([b2712ff](https://github.com/furedea/treefmt-config/commit/b2712ffec1f32edb66ee46f8f9b5b17fa88aae98))
+
 ## 0.1.0 (2026-12-09)
 
 
