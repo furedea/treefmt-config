@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   release-pr:
-    uses: furedea/reusable-workflows/.github/workflows/release-pr.yml@bc856b7f4c07a2277919b5ef5417f6721abf469e # v2.0.0
+    uses: furedea/reusable-workflows/.github/workflows/release-pr.yml@1b76cbe64f875c99b985cadc0b5845e0865d90b9 # v5.0.0
     permissions: {}
     with:
       app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
